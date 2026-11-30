@@ -1,7 +1,7 @@
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
-  // Cache 1 hour on Vercel so we don't spam GitHub API
-  res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=3600");
+  // NO CACHE while debugging - otherwise you keep seeing old error
+  res.setHeader("Cache-Control", "no-store");
 
   const token = process.env.GITHUB_TOKEN;
   if (!token) {
@@ -16,66 +16,77 @@ export default async function handler(req, res) {
   try {
     // 1. USER
     const userRes = await fetch("https://api.github.com/user", { headers });
+    if (!userRes.ok) {
+      const t = await userRes.text();
+      return res.status(500).json({ error: "user fetch failed", status: userRes.status, detail: t.slice(0, 500) });
+    }
     const user = await userRes.json();
 
-    // 2. ALL REPOS - public + private
+    // 2. REPOS
     let repos = [];
     let page = 1;
-    while (page <= 5) {
+    while (page <= 3) {
       const r = await fetch(
         `https://api.github.com/user/repos?per_page=100&page=${page}&sort=updated`,
         { headers }
       );
       const data = await r.json();
-      if (!data.length) break;
+      if (!Array.isArray(data) || !data.length) break;
       repos.push(...data);
       page++;
     }
 
+    // Languages - IN PARALLEL, not one-by-one, and only for first 20 repos
+    const langResults = await Promise.all(
+      repos.slice(0, 20).map(async (repo) => {
+        try {
+          const lr = await fetch(repo.languages_url, { headers });
+          return await lr.json();
+        } catch { return {}; }
+      })
+    );
+
     let totalLanguages = {};
-    let allRepos = [];
-    let popularRepos = [];
-
-    for (const repo of repos) {
-      const langRes = await fetch(repo.languages_url, { headers });
-      const langs = await langRes.json();
-
-      for (const [lang, bytes] of Object.entries(langs)) {
-        totalLanguages[lang] = (totalLanguages[lang] || 0) + bytes;
+    langResults.forEach((langs) => {
+      if (langs && typeof langs === "object") {
+        for (const [lang, bytes] of Object.entries(langs)) {
+          totalLanguages[lang] = (totalLanguages[lang] || 0) + bytes;
+        }
       }
+    });
 
-      allRepos.push({
+    let allRepos = repos.map((repo) => ({
+      name: repo.name,
+      description: repo.description,
+      private: repo.private,
+      stars: repo.stargazers_count,
+      forks: repo.forks_count,
+      url: repo.html_url,
+      language: repo.language,
+      updated: repo.updated_at,
+      created: repo.created_at,
+    }));
+
+    let popularRepos = repos
+      .filter((r) => !r.private)
+      .map((repo) => ({
         name: repo.name,
         description: repo.description,
-        private: repo.private,
         stars: repo.stargazers_count,
-        forks: repo.forks_count,
         url: repo.html_url,
         language: repo.language,
         updated: repo.updated_at,
-        created: repo.created_at,
-      });
+      }))
+      .sort((a, b) => b.stars - a.stars);
 
-      if (!repo.private) {
-        popularRepos.push({
-          name: repo.name,
-          description: repo.description,
-          stars: repo.stargazers_count,
-          url: repo.html_url,
-          language: repo.language,
-          updated: repo.updated_at,
-        });
-      }
-    }
-
-    popularRepos.sort((a, b) => b.stars - a.stars);
     allRepos.sort((a, b) => new Date(b.updated) - new Date(a.updated));
 
-    // 3. COMMITS - n and n-1 years
+    // 3. COMMITS - FIXED: toCurrent = NOW, not future Dec 31
     const now = new Date();
-    const currentYear = now.getFullYear(); // n = 2026 now, 2027 in Jan auto
-    const prevYear = currentYear - 1; // n-1 = 2025 now, 2026 in Jan auto
-    const todayStr = now.toISOString().slice(0, 10); // "2026-11-30"
+    const currentYear = now.getFullYear();
+    const prevYear = currentYear - 1;
+    const todayStr = now.toISOString().slice(0, 10);
+    const nowISO = now.toISOString();
 
     const query = `
       query($login: String!, $fromCurrent: DateTime!, $toCurrent: DateTime!, $fromPrev: DateTime!, $toPrev: DateTime!) {
@@ -84,26 +95,14 @@ export default async function handler(req, res) {
             totalCommitContributions
             contributionCalendar {
               totalContributions
-              weeks {
-                contributionDays {
-                  date
-                  contributionCount
-                  color
-                }
-              }
+              weeks { contributionDays { date contributionCount color } }
             }
           }
           prevYearCollection: contributionsCollection(from: $fromPrev, to: $toPrev) {
             totalCommitContributions
             contributionCalendar {
               totalContributions
-              weeks {
-                contributionDays {
-                  date
-                  contributionCount
-                  color
-                }
-              }
+              weeks { contributionDays { date contributionCount color } }
             }
           }
         }
@@ -111,16 +110,13 @@ export default async function handler(req, res) {
 
     const gqlRes = await fetch("https://api.github.com/graphql", {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         query,
         variables: {
           login: user.login,
           fromCurrent: `${currentYear}-01-01T00:00:00Z`,
-          toCurrent: `${currentYear}-12-31T23:59:59Z`,
+          toCurrent: nowISO, // <-- FIXED, was 2026-12-31 future date
           fromPrev: `${prevYear}-01-01T00:00:00Z`,
           toPrev: `${prevYear}-12-31T23:59:59Z`,
         },
@@ -128,19 +124,21 @@ export default async function handler(req, res) {
     });
 
     const gqlData = await gqlRes.json();
-    if (gqlData.errors) throw new Error(JSON.stringify(gqlData.errors));
+    if (gqlData.errors) {
+      return res.status(500).json({ error: "GraphQL failed", detail: gqlData.errors });
+    }
+    if (!gqlData.data?.user) {
+      return res.status(500).json({ error: "GraphQL no user", detail: gqlData });
+    }
 
     const currentData = gqlData.data.user.currentYearCollection;
     const prevData = gqlData.data.user.prevYearCollection;
 
-    // Filter out future dates - GitHub pads Dec with 0s
     const makeDaily = (col) => {
       let daily = [];
       col.contributionCalendar.weeks.forEach((week) => {
         week.contributionDays.forEach((day) => {
-          if (day.date <= todayStr) {
-            daily.push({ date: day.date, commits: day.contributionCount });
-          }
+          if (day.date <= todayStr) daily.push({ date: day.date, commits: day.contributionCount });
         });
       });
       return daily;
@@ -156,9 +154,9 @@ export default async function handler(req, res) {
         followers: user.followers,
         following: user.following,
       },
-      allRepos, // every repo, public + private
-      popularRepos: popularRepos.slice(0, 6), // top 6 for left side
-      languages: totalLanguages, // for donut
+      allRepos,
+      popularRepos: popularRepos.slice(0, 6),
+      languages: totalLanguages,
       gitStatus: {
         totalRepos: repos.length,
         publicRepos: repos.filter((r) => !r.private).length,
@@ -182,6 +180,6 @@ export default async function handler(req, res) {
     });
   } catch (e) {
     console.error(e);
-    return res.status(500).json({ error: "Failed to fetch github data" });
+    return res.status(500).json({ error: "Failed to fetch github data", detail: String(e) });
   }
 }
