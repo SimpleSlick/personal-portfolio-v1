@@ -1,6 +1,10 @@
+import LeftSideBar from "./components/LeftSideBar"
+
 const App = () => {
   return (
-    <div></div>
+    <div>
+      <LeftSideBar />
+    </div>
   )
 }
 
