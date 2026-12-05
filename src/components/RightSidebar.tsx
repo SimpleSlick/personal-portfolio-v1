@@ -1,6 +1,7 @@
 import BackgroundBanner from "./BackgroundBanner";
 import LanguageTools from "./LanguageTools";
 import ContributionGraph from "./contributionGraph";
+import HeartBeat from "./heartBeat";
 
 const RightSidebar = () => {
   return (
@@ -8,6 +9,7 @@ const RightSidebar = () => {
         <BackgroundBanner />
         <LanguageTools />
         <ContributionGraph />
+        <HeartBeat />
     </div>
   )
 }

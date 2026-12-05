@@ -18,7 +18,7 @@ const contributionGraph = () => {
   return (
     <section className="w-full overflow-hidden rounded-xl border border-zinc-800 bg-[#050807] p-5">
       <div className="mb-1 flex items-baseline justify-between">
-        <h2 className="text-base font-semibold text-white">Contribution Graph</h2>
+        <h2 className="text-base font-semibold text-white">Project Activeness Graph</h2>
         <p className="text-xs text-zinc-400">
           <span className="font-bold text-emerald-400">{totalCommits}</span> commits • 2026
         </p>
