@@ -3,6 +3,54 @@ import fs from "fs";
 
 const token = process.env.GITHUB_TOKEN;
 
+async function fetchAchievements(login) {
+  const url = `https://github.com/${login}?tab=achievements`;
+
+  const res = await fetch(url, {
+    headers: {
+      // Act like a browser, otherwise GitHub returns a stripped page
+      "User-Agent":
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+      Accept: "text/html",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const html = await res.text();
+
+  const seen = new Set();
+  const achievements = [];
+
+  // 1. Try alt="Achievement: X"
+  const re1 = /Achievement:\s*([^"<>]+)/g;
+  let m;
+  while ((m = re1.exec(html)) !== null) {
+    const name = m[1].trim();
+    if (name && !seen.has(name)) {
+      seen.add(name);
+      achievements.push({ name, tier: "", earnedAt: "" });
+    }
+  }
+
+  if (achievements.length === 0) {
+    const re2 = /<h3[^>]*>([^<]+)<\/h3>/g;
+    while ((m = re2.exec(html)) !== null) {
+      const name = m[1].trim();
+      // skip generic headings
+      if (
+        name &&
+        !seen.has(name) &&
+        !["Achievements", "Highlights"].includes(name)
+      ) {
+        seen.add(name);
+        achievements.push({ name, tier: "", earnedAt: "" });
+      }
+    }
+  }
+
+  return achievements;
+}
+
 async function fetchAll() {
   const headers = {
     Authorization: `Bearer ${token}`,
@@ -11,6 +59,13 @@ async function fetchAll() {
 
   const userRef = await fetch("https://api.github.com/user", { headers });
   const user = await userRef.json();
+
+  console.log(`Fetching achievements for ${user.login}...`);
+  const achievements = await fetchAchievements(user.login);
+  console.log(
+  `Found ${achievements.length} achievements:`,
+  achievements.map((a) => a.name).join(", ") || "none"
+);
 
   let repos = [];
   let page = 1;
@@ -164,6 +219,8 @@ async function fetchAll() {
     allRepos,
     popularRepos: popularRepos.slice(0, 6),
     languages: totalLanguages,
+    achievements,
+    totalAchievements: achievements.length,
     gitStatus: {
       totalRepos: repos.length,
       publicRepos: repos.filter((r) => !r.private).length,
