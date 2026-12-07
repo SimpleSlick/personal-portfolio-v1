@@ -26,7 +26,7 @@ export const allRepos = githubData.allRepos;
 export const languages = githubData.languages;
 
 // ---------- doughnut chart data ----------
-const LANG_COLORS: Record<string, string> = {
+export const LANG_COLORS: Record<string, string> = {
   Java: "#f89820",
   JavaScript: "#f7df1e",
   TypeScript: "#3178c6",

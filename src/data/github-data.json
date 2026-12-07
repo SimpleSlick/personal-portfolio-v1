@@ -3,10 +3,10 @@
     "login": "SimpleSlick",
     "name": "Bunny",
     "avatar": "https://avatars.githubusercontent.com/u/286309331?v=4",
-    "public_repos": 8,
+    "public_repos": 9,
     "total_private_repos": 2,
-    "followers": 2,
-    "following": 2
+    "followers": 4,
+    "following": 4
   },
   "allRepos": [
     {
@@ -17,8 +17,19 @@
       "forks": 0,
       "url": "https://github.com/SimpleSlick/personal-portfolio-v1",
       "language": "TypeScript",
-      "updated": "2026-11-30T11:04:18Z",
+      "updated": "2026-12-03T09:59:14Z",
       "created": "2026-11-30T07:15:49Z"
+    },
+    {
+      "name": "event-website",
+      "description": "This is our college event website",
+      "private": false,
+      "stars": 0,
+      "forks": 0,
+      "url": "https://github.com/SimpleSlick/event-website",
+      "language": "TypeScript",
+      "updated": "2026-12-02T07:52:39Z",
+      "created": "2026-12-02T07:46:15Z"
     },
     {
       "name": "React-Playground",
@@ -127,7 +138,15 @@
       "stars": 0,
       "url": "https://github.com/SimpleSlick/personal-portfolio-v1",
       "language": "TypeScript",
-      "updated": "2026-11-30T11:04:18Z"
+      "updated": "2026-12-03T09:59:14Z"
+    },
+    {
+      "name": "event-website",
+      "description": "This is our college event website",
+      "stars": 0,
+      "url": "https://github.com/SimpleSlick/event-website",
+      "language": "TypeScript",
+      "updated": "2026-12-02T07:52:39Z"
     },
     {
       "name": "React-Playground",
@@ -160,37 +179,52 @@
       "url": "https://github.com/SimpleSlick/Patterns",
       "language": "Java",
       "updated": "2026-11-01T09:29:30Z"
-    },
-    {
-      "name": "JavaFx",
-      "description": null,
-      "stars": 0,
-      "url": "https://github.com/SimpleSlick/JavaFx",
-      "language": "Java",
-      "updated": "2026-09-08T10:49:52Z"
     }
   ],
   "languages": {
-    "TypeScript": 63147,
-    "HTML": 12954,
-    "CSS": 39478,
-    "JavaScript": 12743,
+    "TypeScript": 86117,
+    "JavaScript": 18658,
+    "CSS": 40060,
+    "HTML": 13319,
+    "Python": 84302,
     "C++": 91972,
     "Java": 263676,
-    "Python": 83328,
     "Kotlin": 14323
   },
+  "achievements": [
+    {
+      "name": "Products",
+      "tier": "",
+      "earnedAt": ""
+    },
+    {
+      "name": "Developers",
+      "tier": "",
+      "earnedAt": ""
+    },
+    {
+      "name": "Support",
+      "tier": "",
+      "earnedAt": ""
+    },
+    {
+      "name": "Company",
+      "tier": "",
+      "earnedAt": ""
+    }
+  ],
+  "totalAchievements": 4,
   "gitStatus": {
-    "totalRepos": 10,
-    "publicRepos": 8,
+    "totalRepos": 11,
+    "publicRepos": 9,
     "privateRepos": 2
   },
-  "lastUpdated": "2026-11-30T11:42:36.238Z",
+  "lastUpdated": "2026-12-06T06:40:00.375Z",
   "commitGraph": {
     "currentYear": {
       "year": 2026,
-      "total": 320,
-      "totalCommits": 309,
+      "total": 352,
+      "totalCommits": 340,
       "daily": [
         {
           "date": "2026-01-01",
@@ -1526,7 +1560,31 @@
         },
         {
           "date": "2026-11-30",
-          "commits": 5
+          "commits": 7
+        },
+        {
+          "date": "2026-12-01",
+          "commits": 6
+        },
+        {
+          "date": "2026-12-02",
+          "commits": 7
+        },
+        {
+          "date": "2026-12-03",
+          "commits": 4
+        },
+        {
+          "date": "2026-12-04",
+          "commits": 4
+        },
+        {
+          "date": "2026-12-05",
+          "commits": 3
+        },
+        {
+          "date": "2026-12-06",
+          "commits": 6
         }
       ]
     },
@@ -2997,8 +3055,8 @@
         }
       ]
     },
-    "total": 320,
-    "totalCommits": 309,
+    "total": 352,
+    "totalCommits": 340,
     "daily": [
       {
         "date": "2026-01-01",
@@ -4334,7 +4392,31 @@
       },
       {
         "date": "2026-11-30",
-        "commits": 5
+        "commits": 7
+      },
+      {
+        "date": "2026-12-01",
+        "commits": 6
+      },
+      {
+        "date": "2026-12-02",
+        "commits": 7
+      },
+      {
+        "date": "2026-12-03",
+        "commits": 4
+      },
+      {
+        "date": "2026-12-04",
+        "commits": 4
+      },
+      {
+        "date": "2026-12-05",
+        "commits": 3
+      },
+      {
+        "date": "2026-12-06",
+        "commits": 6
       }
     ]
   }
