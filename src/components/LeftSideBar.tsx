@@ -3,11 +3,11 @@ import PopularRepo from "./PopularRepo";
 
 const LeftSideBar = () => {
   return (
-    <aside className="flex w-full flex-col items-center gap-8">
-        <ProfileCard />
-        <PopularRepo />
+    <aside className="flex w-full min-w-0 flex-col items-stretch gap-6">
+      <ProfileCard />
+      <PopularRepo />
     </aside>
-  )
-}
+  );
+};
 
-export default LeftSideBar
+export default LeftSideBar;
